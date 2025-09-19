@@ -1,0 +1,87 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("admins")
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  description String?
+  seoTitle       String?
+  seoDescription String?
+  seoKeywords    String?
+  ogImageUrl     String?
+  canonicalUrl   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  games     Game[]
+
+  @@map("categories")
+}
+
+model Game {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  price       Decimal?  @db.Decimal(10,2)
+  imageUrl    String?
+  info        String?
+  gameLink    String?
+  // Flags
+  isHot       Boolean   @default(false)
+  isTrend     Boolean   @default(false)
+  // Instructions & details
+  howToPlay   String?
+  controls    String?
+  tips        String?
+  // Meta & details
+  developer   String?
+  releasedAt  DateTime?
+  technology  String?
+  platforms   String[]
+  features    String[]
+  faq         Json?
+  gameplayVideoUrl String?
+  // SEO fields
+  slug        String    @unique
+  seoTitle    String?
+  seoDescription String?
+  seoKeywords String?
+  ogImageUrl  String?
+  canonicalUrl String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  categories  Category[]
+
+  @@map("games")
+}
+
+model Image {
+  id        String   @id @default(cuid())
+  url       String
+  alt       String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("images")
+}

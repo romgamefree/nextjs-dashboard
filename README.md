@@ -17,9 +17,8 @@ This is a starter template using the following stack:
 
 - Framework - [Next.js 15](https://nextjs.org/13)
 - Language - [TypeScript](https://www.typescriptlang.org)
-- Auth - [Clerk](https://go.clerk.com/ILdYhn7)
-- Error tracking - [<picture><img alt="Sentry" src="public/assets/sentry.svg">
-        </picture>](https://sentry.io/for/nextjs/?utm_source=github&utm_medium=paid-community&utm_campaign=general-fy26q2-nextjs&utm_content=github-banner-project-tryfree)
+- Database - [PostgreSQL](https://www.postgresql.org) with [Prisma](https://prisma.io)
+- Auth - Simple JWT-based admin authentication
 - Styling - [Tailwind CSS v4](https://tailwindcss.com)
 - Components - [Shadcn-ui](https://ui.shadcn.com)
 - Schema Validations - [Zod](https://zod.dev)
@@ -38,14 +37,13 @@ _If you are looking for a Tanstack start dashboard template, here is the [repo](
 
 | Pages                                                                                 | Specifications                                                                                                                                                                                                                                                          |
 | :------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Signup / Signin](https://go.clerk.com/ILdYhn7)      | Authentication with **Clerk** provides secure authentication and user management with multiple sign-in options including passwordless authentication, social logins, and enterprise SSO - all designed to enhance security while delivering a seamless user experience. |
-| [Dashboard (Overview)](https://shadcn-dashboard.kiranism.dev/dashboard)    | Cards with Recharts graphs for analytics. Parallel routes in the overview sections feature independent loading, error handling, and isolated component rendering. |
-| [Product](https://shadcn-dashboard.kiranism.dev/dashboard/product)         | Tanstack tables with server side searching, filter, pagination by Nuqs which is a Type-safe search params state manager in nextjs                                                                                                                                       |
-| [Product/new](https://shadcn-dashboard.kiranism.dev/dashboard/product/new) | A Product Form with shadcn form (react-hook-form + zod).                                                                                                                                                                                                                |
-| [Profile](https://shadcn-dashboard.kiranism.dev/dashboard/profile)         | Clerk's full-featured account management UI that allows users to manage their profile and security settings                                                                                                                                                             |
-| [Kanban Board](https://shadcn-dashboard.kiranism.dev/dashboard/kanban)     | A Drag n Drop task management board with dnd-kit and zustand to persist state locally.                                                                                                                                                                                  |
-| [Not Found](https://shadcn-dashboard.kiranism.dev/dashboard/notfound)      | Not Found Page Added in the root level                                                                                                                                                                                                                                  |
-| [Global Error](https://sentry.io/for/nextjs/?utm_source=github&utm_medium=paid-community&utm_campaign=general-fy26q2-nextjs&utm_content=github-banner-project-tryfree)           | A centralized error page that captures and displays errors across the application. Integrated with **Sentry** to log errors, provide detailed reports, and enable replay functionality for better debugging. |
+| [Admin Sign In](/auth/sign-in)      | Simple admin authentication with JWT tokens. Only admin users can access the dashboard. |
+| [Dashboard (Overview)](/dashboard)    | Cards with Recharts graphs for analytics. Parallel routes in the overview sections feature independent loading, error handling, and isolated component rendering. |
+| [Product](/dashboard/product)         | Tanstack tables with server side searching, filter, pagination by Nuqs which is a Type-safe search params state manager in nextjs                                                                                                                                       |
+| [Product/new](/dashboard/product/new) | A Product Form with shadcn form (react-hook-form + zod).                                                                                                                                                                                                                |
+| [Profile](/dashboard/profile)         | Admin profile management UI                                                                                                                                                             |
+| [Kanban Board](/dashboard/kanban)     | A Drag n Drop task management board with dnd-kit and zustand to persist state locally.                                                                                                                                                                                  |
+| [Not Found](/dashboard/notfound)      | Not Found Page Added in the root level                                                                                                                                                                                                                                  |
 
 ## Feature based organization
 
@@ -91,25 +89,105 @@ src/
 > [!NOTE]  
 > We are using **Next 15** with **React 19**, follow these steps:
 
-Clone the repo:
+### Quick Setup (Recommended)
 
-```
+Run the automated setup script:
+
+```bash
 git clone https://github.com/Kiranism/next-shadcn-dashboard-starter.git
+cd next-shadcn-dashboard-starter
+chmod +x scripts/setup.sh
+./scripts/setup.sh
 ```
 
-- `pnpm install` ( we have legacy-peer-deps=true added in the .npmrc)
-- Create a `.env.local` file by copying the example environment file:
-  `cp env.example.txt .env.local`
-- Add the required environment variables to the `.env.local` file.
-- `pnpm run dev`
+### Manual Setup
 
-##### Environment Configuration Setup
+1. Clone the repo:
+```bash
+git clone https://github.com/Kiranism/next-shadcn-dashboard-starter.git
+cd next-shadcn-dashboard-starter
+```
 
-To configure the environment for this project, refer to the `env.example.txt` file. This file contains the necessary environment variables required for authentication and error tracking.
+2. Install dependencies:
+```bash
+pnpm install
+```
 
-You should now be able to access the application at http://localhost:3000.
+3. Set up environment variables:
+```bash
+cp env.example.txt .env
+# Edit .env with your preferred values
+```
+
+4. Start PostgreSQL with Docker Compose:
+```bash
+docker-compose up -d
+```
+
+5. Set up the database:
+```bash
+pnpm db:generate
+pnpm db:push
+```
+
+6. Create an admin user:
+```bash
+pnpm create-admin admin@example.com password123 "Admin User"
+```
+
+7. Start the development server:
+```bash
+pnpm dev
+```
+
+### Environment Configuration
+
+The `.env` file should contain:
+- `DATABASE_URL` - PostgreSQL connection string
+- `JWT_SECRET` - Secret key for JWT token signing
+- `NEXTAUTH_URL` - Your application URL
+- `NEXTAUTH_SECRET` - NextAuth secret
+
+### Access Points
+
+- **Application**: http://localhost:3000
+- **pgAdmin**: http://localhost:8081 (admin@example.com / admin123)
+
+### Available Scripts
+
+- `pnpm dev` - Start development server
+- `pnpm build` - Build for production
+- `pnpm start` - Start production server
+- `pnpm db:studio` - Open Prisma Studio
+- `pnpm create-admin` - Create new admin user
+- `pnpm db:push` - Push database schema changes
 
 > [!WARNING]
 > After cloning or forking the repository, be cautious when pulling or syncing with the latest changes, as this may result in breaking conflicts.
 
 Cheers! 🥂
+
+### ADMIN ACCOUNT
+   cd next-shadcn-dashboard-starter
+   chmod +x scripts/setup.sh
+   ./scripts/setup.sh
+   
+Admin created successfully:
+{
+  id: 'cmfni86qn00002a1c4vfjz1ul',
+  email: 'admin@example.com',
+  name: 'admin',
+  createdAt: 2025-09-17T04:51:22.271Z
+}
+✅ Setup complete!
+
+🎉 You can now start the development server with:
+   pnpm dev
+
+🔗 Access the application at: http://localhost:3000
+🔗 Access pgAdmin at: http://localhost:8081
+   Email: admin@example.com
+   Password: admin123
+
+📝 Don't forget to update your .env file with secure values!
+➜  next-shadcn-dashboard-starter git:(main) ✗ 

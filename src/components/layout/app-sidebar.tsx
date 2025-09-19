@@ -28,10 +28,9 @@ import {
   SidebarMenuSubItem,
   SidebarRail
 } from '@/components/ui/sidebar';
-import { UserAvatarProfile } from '@/components/user-avatar-profile';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { navItems } from '@/constants/data';
 import { useMediaQuery } from '@/hooks/use-media-query';
-import { useUser } from '@clerk/nextjs';
 import {
   IconBell,
   IconChevronRight,
@@ -41,12 +40,14 @@ import {
   IconPhotoUp,
   IconUserCircle
 } from '@tabler/icons-react';
-import { SignOutButton } from '@clerk/nextjs';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import * as React from 'react';
 import { Icons } from '../icons';
 import { OrgSwitcher } from '../org-switcher';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
+import { useAdminStore } from '@/stores/admin-store';
 export const company = {
   name: 'Acme Inc',
   logo: IconPhotoUp,
@@ -62,13 +63,37 @@ const tenants = [
 export default function AppSidebar() {
   const pathname = usePathname();
   const { isOpen } = useMediaQuery();
-  const { user } = useUser();
+  const admin = useAdminStore((s) => s.admin);
+  const isLoading = useAdminStore((s) => s.isLoading);
+  const fetchAdmin = useAdminStore((s) => s.fetchAdmin);
   const router = useRouter();
+
   const handleSwitchTenant = (_tenantId: string) => {
     // Tenant switching functionality would be implemented here
   };
 
   const activeTenant = tenants[0];
+
+  useEffect(() => {
+    fetchAdmin();
+  }, [fetchAdmin]);
+
+  const handleSignOut = async () => {
+    try {
+      const response = await fetch('/api/auth/signout', {
+        method: 'POST'
+      });
+
+      if (response.ok) {
+        toast.success('Signed out successfully');
+        router.push('/auth/sign-in');
+      } else {
+        toast.error('Failed to sign out');
+      }
+    } catch (error) {
+      toast.error('An error occurred during sign out');
+    }
+  };
 
   React.useEffect(() => {
     // Side effects based on sidebar state changes
@@ -152,12 +177,15 @@ export default function AppSidebar() {
                   size='lg'
                   className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
                 >
-                  {user && (
-                    <UserAvatarProfile
-                      className='h-8 w-8 rounded-lg'
-                      showInfo
-                      user={user}
-                    />
+                  {admin && (
+                    <Avatar className='h-8 w-8 rounded-lg'>
+                      <AvatarImage src='' alt={admin.name || admin.email} />
+                      <AvatarFallback>
+                        {admin.name
+                          ? admin.name.charAt(0).toUpperCase()
+                          : admin.email.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
                   )}
                   <IconChevronsDown className='ml-auto size-4' />
                 </SidebarMenuButton>
@@ -170,12 +198,25 @@ export default function AppSidebar() {
               >
                 <DropdownMenuLabel className='p-0 font-normal'>
                   <div className='px-1 py-1.5'>
-                    {user && (
-                      <UserAvatarProfile
-                        className='h-8 w-8 rounded-lg'
-                        showInfo
-                        user={user}
-                      />
+                    {admin && (
+                      <div className='flex items-center space-x-2'>
+                        <Avatar className='h-8 w-8 rounded-lg'>
+                          <AvatarImage src='' alt={admin.name || admin.email} />
+                          <AvatarFallback>
+                            {admin.name
+                              ? admin.name.charAt(0).toUpperCase()
+                              : admin.email.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className='flex flex-col'>
+                          <span className='text-sm font-medium'>
+                            {admin.name || 'Admin'}
+                          </span>
+                          <span className='text-muted-foreground text-xs'>
+                            {admin.email}
+                          </span>
+                        </div>
+                      </div>
                     )}
                   </div>
                 </DropdownMenuLabel>
@@ -198,9 +239,9 @@ export default function AppSidebar() {
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={handleSignOut}>
                   <IconLogout className='mr-2 h-4 w-4' />
-                  <SignOutButton redirectUrl='/auth/sign-in' />
+                  Sign Out
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

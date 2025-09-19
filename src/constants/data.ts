@@ -11,6 +11,28 @@ export type Product = {
   updated_at: string;
 };
 
+export type Game = {
+  photo_url: string;
+  name: string;
+  description: string;
+  created_at: string;
+  price: number;
+  id: number;
+  category: string;
+  updated_at: string;
+};
+
+export type Category = {
+  name: string;
+  slug: string;
+  description: string;
+  seoTitle: string;
+  seoDescription: string;
+  seoKeywords: string;
+  ogImageUrl: string;
+  canonicalUrl: string;
+};
+
 //Info: The following data is used for the sidebar navigation and Cmd K bar.
 export const navItems: NavItem[] = [
   {
@@ -28,6 +50,30 @@ export const navItems: NavItem[] = [
     shortcut: ['p', 'p'],
     isActive: false,
     items: [] // No child items
+  },
+  {
+    title: 'Game',
+    url: '/dashboard/game',
+    icon: 'kanban',
+    shortcut: ['g', 'g'],
+    isActive: false,
+    items: []
+  },
+  {
+    title: 'Category',
+    url: '/dashboard/category',
+    icon: 'dashboard',
+    shortcut: ['c', 'c'],
+    isActive: false,
+    items: []
+  },
+  {
+    title: 'Images',
+    url: '/dashboard/images',
+    icon: 'dashboard',
+    shortcut: ['i', 'i'],
+    isActive: false,
+    items: []
   },
   {
     title: 'Account',
